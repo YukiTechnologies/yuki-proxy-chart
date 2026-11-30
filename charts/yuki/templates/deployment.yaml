@@ -224,6 +224,10 @@ spec:
 
           lifecycle:
             preStop:
+              {{- if .Values.app.preStopSleep }}
+              sleep:
+                seconds: {{ .Values.app.drainMinHoldSeconds | int }}
+              {{- else }}
               exec:
                 command:
                   - /bin/sh
@@ -242,6 +246,7 @@ spec:
                       [ $left -gt 0 ] || exit 0
                       sleep $left
                     done
+              {{- end }}
 
 {{- with .Values.fabric.sqlTranslator }}
 {{- if and $.Values.fabric.enabled .enabled }}
@@ -283,6 +288,10 @@ spec:
           # Not draining within 5s (both hooks start together) means the translator alone is restarting.
           lifecycle:
             preStop:
+              {{- if $.Values.app.preStopSleep }}
+              sleep:
+                seconds: {{ add ($.Values.app.drainMinHoldSeconds | int) ($.Values.app.shutdownTimeoutSeconds | int) }}
+              {{- else }}
               exec:
                 command:
                   - python
@@ -302,6 +311,7 @@ spec:
                         if not draining and time.time() - start > 5:
                             break
                         time.sleep(1)
+              {{- end }}
 {{- end }}
 {{- end }}
       {{- if .Values.gcpWorkloadIdentity.enabled }}

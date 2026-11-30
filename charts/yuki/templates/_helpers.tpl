@@ -82,6 +82,7 @@
 {{- $shutdown := .Values.app.shutdownTimeoutSeconds | int -}}
 {{- /* preStop is whichever is longer: the drain calls or the failure fallback. */ -}}
 {{- $preStop := max (include "proxy.preStop.drainBudget" . | int) (.Values.app.drainFallbackSeconds | int) -}}
+{{- if .Values.app.preStopSleep -}}{{- $preStop = .Values.app.drainMinHoldSeconds | int -}}{{- end -}}
 {{- if ge (add $preStop $shutdown) $grace -}}
 {{- fail (printf "preStop worst case (%ds: max of drainTimeoutSeconds+5, drainMinHoldSeconds+10 and drainFallbackSeconds) + app.shutdownTimeoutSeconds (%d) must be less than app.terminationGracePeriodSeconds (%d), or kubelet SIGKILLs the pod mid-drain." $preStop $shutdown $grace) -}}
 {{- end -}}
