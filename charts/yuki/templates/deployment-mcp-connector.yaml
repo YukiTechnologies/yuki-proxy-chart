@@ -2,7 +2,7 @@
 {{- $selfHosted := .Values.mcpConnector.selfHosted }}
 {{- $connectorSecret := "yuki-mcp-connector-shared" }}
 {{- if $selfHosted.enabled }}
-{{- $connectorSecret = required "mcpConnector.selfHosted.secretName is required when mcpConnector.selfHosted.enabled" $selfHosted.secretName }}
+{{- $connectorSecret = include "mcpConnector.selfHostedSecretName" . }}
 {{- end }}
 apiVersion: apps/v1
 kind: Deployment
