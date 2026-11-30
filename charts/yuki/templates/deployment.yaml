@@ -93,8 +93,10 @@ spec:
             {{- if or $cfg.deploy $cfg.env $cfg.envFromSecrets }}
             {{- $prefix := printf "FABRIC_%s" (upper $name) }}
             {{- if and $cfg.deploy (eq $name "duckdb") }}
+            {{- if not (hasKey ($cfg.env | default dict) "URL") }}
             - name: {{ $prefix }}_URL
               value: "http://{{ $cfg.name }}-svc.{{ $.Release.Namespace }}.svc.cluster.local:{{ $cfg.port }}"
+            {{- end }}
             - name: {{ $prefix }}_API_KEY
               valueFrom:
                 secretKeyRef:

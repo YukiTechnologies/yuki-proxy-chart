@@ -67,6 +67,7 @@ fabric:
       # terraform-infra (images.duckdb); the pre-Duckling httpserver images do not fit this chart.
       image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/duckdb:duckpy1
       # Service port, which the proxy's FABRIC_DUCKDB_URL uses; pods listen on 9999.
+      # env.URL replaces the proxy's URL; the Service keeps this port.
       port: 80
       # Each replica caches on its own: scale up, not out.
       replicaCount: 1
