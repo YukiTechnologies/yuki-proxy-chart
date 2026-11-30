@@ -203,6 +203,10 @@ INGESTION_KEY
 {{- include "mcpConnector.dnsName" (list "mcpConnector.selfHosted.host" (required "mcpConnector.selfHosted.host is required when mcpConnector.selfHosted.enabled" .Values.mcpConnector.selfHosted.host)) -}}
 {{- end -}}
 
+{{- define "mcpConnector.selfHostedSecretName" -}}
+{{- .Values.mcpConnector.selfHosted.secretName | default "yuki-mcp-connector-settings" -}}
+{{- end -}}
+
 {{- define "mcpConnector.yukiProxyHost" -}}
 {{- .Values.mcpConnector.yukiProxyHost | default (printf "http://%s:%v" .Values.app.name .Values.app.service.port) -}}
 {{- end -}}
