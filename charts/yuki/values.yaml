@@ -14,7 +14,7 @@ app:
   # once /health/ready returns 503 (~35s at 15s x 2); the LB controller's deregistration can lag far longer.
   # Requests that land during the hold get a second drain, so the preStop can run to this + 10s.
   drainMinHoldSeconds: 60
-  # Shell-less images (Go proxies): native preStop sleep of drainMinHoldSeconds instead of the curl drain; needs Kubernetes 1.30+.
+  # Shell-less images (Go proxies): native preStop sleep of drainMinHoldSeconds, no drain call (drainTimeout/Fallback unused); needs Kubernetes 1.30+.
   preStopSleep: false
   container:
     image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-proxy:0.0.486
