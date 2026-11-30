@@ -389,7 +389,7 @@ mcpConnector:
   enabled: false
   container:
     # Hosted deployments override it; self-hosted ones run this pinned image.
-    image: "406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-mcp-connector:7fd7ef7"
+    image: "406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-mcp-connector:ccd80f3"
   hostLabel: ""                # supplied per deployment and only validated here; the host is <hostLabel>.mcp.<domain>
   domain: ""
   snowflakeAccount: ""         # <org>-<account>
