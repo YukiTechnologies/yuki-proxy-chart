@@ -20,6 +20,10 @@ spec:
         group: {{ .Values.app.group }}
     spec:
       terminationGracePeriodSeconds: {{ .Values.passthrough.terminationGracePeriodSeconds }}
+      {{- with .Values.passthrough.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
