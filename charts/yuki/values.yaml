@@ -235,6 +235,7 @@ passthrough:
   podDisruptionBudget:
     enabled: false
     maxUnavailable: 1
+  topologySpreadConstraints: []
   service:
     type: ClusterIP
   # Sized to match the main proxy — a real failover can send it full production traffic.
