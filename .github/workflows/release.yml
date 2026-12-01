@@ -10,6 +10,7 @@ on:
 concurrency:
   group: release-charts
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
