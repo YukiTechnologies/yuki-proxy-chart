@@ -1,0 +1,16 @@
+{{- if and .Values.passthrough.enabled .Values.passthrough.watcher.enabled .Values.passthrough.watcher.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.app.name }}-passthrough-watcher
+  labels:
+    app.kubernetes.io/name: {{ .Values.app.name }}-passthrough-watcher
+    app: {{ .Values.app.name }}-passthrough-watcher
+    group: {{ .Values.app.group }}
+spec:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app: {{ .Values.app.name }}-passthrough-watcher
+{{- end }}

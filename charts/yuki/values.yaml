@@ -226,10 +226,15 @@ passthrough:
     failureThreshold: 3
     successThreshold: 3
     healthPath: /health/passthrough
+    podDisruptionBudget:
+      enabled: false
   # Defaults to app.container.env.PROXY_HOST.
   snowflakeHost: ""
   # Defaults to app.container.env.BIGQUERY_HOST. Takes precedence over Snowflake if both resolve.
   bigqueryHost: ""
+  podDisruptionBudget:
+    enabled: false
+    maxUnavailable: 1
   service:
     type: ClusterIP
   # Sized to match the main proxy — a real failover can send it full production traffic.
