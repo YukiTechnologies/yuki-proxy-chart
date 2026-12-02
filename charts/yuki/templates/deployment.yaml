@@ -72,8 +72,12 @@ spec:
               value: "{{ .Values.proxyDeploymentType }}"
             - name: PROXY_VERSION
               value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
+            # Read from a ConfigMap so a chart bump alone doesn't roll every proxy.
             - name: HELM_CHART_VERSION
-              value: "{{ .Chart.Version }}"
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.app.name }}-chart-info
+                  key: chartVersion
             - name: IMAGE_VERSION
               value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
             - name: DRAIN_TIMEOUT_SECONDS
