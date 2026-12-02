@@ -15,9 +15,17 @@ metadata:
     reloader.stakater.com/rollout-strategy: restart
 spec:
   replicas: {{ $duckdb.replicaCount }}
+  {{- if $duckdb.pinnedReads }}
+  {{- if gt (int $duckdb.replicaCount) 1 }}
+  {{- fail "fabric.engines.duckdb.pinnedReads keeps pins in one pod's memory: replicaCount must be 1" }}
+  {{- end }}
+  strategy:
+    type: Recreate
+  {{- else }}
   {{- with $duckdb.strategy }}
   strategy:
     {{- toYaml . | nindent 4 }}
+  {{- end }}
   {{- end }}
   {{- with $duckdb.minReadySeconds }}
   minReadySeconds: {{ . }}
@@ -78,10 +86,8 @@ spec:
               value: "http://{{ $duckdb.name }}-svc:{{ $duckdb.port }}"
             {{- end }}
             {{- if $duckdb.pinnedReads }}
-            - name: REDIS_HOST
-              value: {{ required "app.container.env.REDIS_HOST is required when fabric.engines.duckdb.pinnedReads" .Values.app.container.env.REDIS_HOST | quote }}
-            - name: ACCOUNT_GUID
-              value: {{ required "app.container.env.ACCOUNT_GUID is required when fabric.engines.duckdb.pinnedReads" .Values.app.container.env.ACCOUNT_GUID | quote }}
+            - name: DUCKLING_PINS_IN_MEMORY
+              value: "true"
             {{- end }}
           ports:
             # Duckling's fixed port; the Service maps $duckdb.port onto it.
