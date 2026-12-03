@@ -73,7 +73,11 @@ spec:
             - name: PROXY_VERSION
               value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
             - name: HELM_CHART_VERSION
-              value: "{{ .Chart.Version }}"
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.app.name }}-chart-info
+                  key: chartVersion
+                  optional: true
             - name: IMAGE_VERSION
               value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
             - name: DRAIN_TIMEOUT_SECONDS
