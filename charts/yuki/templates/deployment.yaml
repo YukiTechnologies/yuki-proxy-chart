@@ -77,6 +77,7 @@ spec:
                 configMapKeyRef:
                   name: {{ .Values.app.name }}-chart-info
                   key: chartVersion
+                  optional: true
             - name: IMAGE_VERSION
               value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
             - name: DRAIN_TIMEOUT_SECONDS
