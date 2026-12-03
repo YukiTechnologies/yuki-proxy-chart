@@ -1,4 +1,4 @@
-name: Nightly image scan
+name: Image scan
 
 on:
   schedule:
