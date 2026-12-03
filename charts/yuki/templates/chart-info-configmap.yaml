@@ -3,7 +3,6 @@ kind: ConfigMap
 metadata:
   name: {{ .Values.app.name }}-chart-info
   annotations:
-    # Otherwise Reloader's auto mode restarts every proxy on each chart bump.
     reloader.stakater.com/ignore: "true"
   labels:
     app: {{ .Values.app.name }}
