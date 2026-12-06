@@ -32,6 +32,8 @@ spec:
         app: yuki-mcp-connector
         group: {{ .Values.app.group }}
     spec:
+      # Named, not omitted: Kubernetes refills an omitted name from the deprecated serviceAccount field.
+      serviceAccountName: default
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: {{ .Values.mcpConnector.terminationGracePeriodSeconds }}
       affinity:
