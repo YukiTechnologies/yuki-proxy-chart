@@ -409,8 +409,6 @@ mcpConnector:
   # Checked at render: at least deregistrationDelaySeconds, and 15s under terminationGracePeriodSeconds.
   drainSleepSeconds: 45
   deregistrationDelaySeconds: 45
-  serviceAccount:
-    roleArn: ""                # IRSA role that can read the connector's settings secret
   ingress:
     className: alb
     certificateArn: ""         # covers *.mcp.<domain>
