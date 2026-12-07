@@ -106,22 +106,27 @@ spec:
               value: {{ include "mcpConnector.yukiProxyHost" . | quote }}
             - name: REDIS_HOST
               value: {{ required "app.container.env.REDIS_HOST is required when mcpConnector.enabled" .Values.app.container.env.REDIS_HOST | quote }}
-            - name: REDIS_USER
+            {{- range $envName := list "REDIS_USER" "REDIS_PASSWORD" }}
+            {{- $proxySecretRef := index ($.Values.app.container.envFromSecrets | default dict) $envName }}
+            {{- $proxyValue := index $.Values.app.container.env $envName }}
+            - name: {{ $envName }}
+              {{- if $proxySecretRef }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $proxySecretRef.name }}
+                  key: {{ $proxySecretRef.key }}
+              {{- else if $proxyValue }}
+              value: {{ $proxyValue | quote }}
+              {{- else }}
               valueFrom:
                 secretKeyRef:
                   name: {{ $connectorSecret }}
-                  key: redis-user
+                  key: {{ $envName | lower | replace "_" "-" }}
                   {{- if $selfHosted.enabled }}
                   optional: true
                   {{- end }}
-            - name: REDIS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $connectorSecret }}
-                  key: redis-password
-                  {{- if $selfHosted.enabled }}
-                  optional: true
-                  {{- end }}
+              {{- end }}
+            {{- end }}
             - name: PLATFORM_TOKEN_ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
