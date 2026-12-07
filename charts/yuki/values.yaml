@@ -430,6 +430,8 @@ mcpConnector:
     # the token encryption key once. Yuki's proxy setup screen fills `settings` for the platform.
     # Set: an existing Secret with keys settings.json, platform-token-encryption-key, and optionally
     # redis-password and redis-user.
+    # Either way the connector reaches Redis with the proxy's REDIS_PASSWORD and REDIS_USER from
+    # app.container.env or app.container.envFromSecrets when given, else with this Secret's keys.
     # A redis-user alone is ignored: the connector authenticates to Redis only with a password.
     # The settings file is re-read every minute, so updating the Secret needs no restart.
     secretName: ""
