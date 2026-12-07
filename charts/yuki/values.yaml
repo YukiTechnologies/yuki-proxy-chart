@@ -17,7 +17,7 @@ app:
   # Shell-less images (Go proxies): native preStop sleep of drainMinHoldSeconds, no drain call (no 503 fallback, relies on LB controller; drainTimeout/Fallback unused); needs Kubernetes 1.30+.
   preStopSleep: false
   container:
-    image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-proxy:0.0.491
+    image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-proxy:0.0.492
     port: 5162
     env:
       ASPNETCORE_ENVIRONMENT: Prod
