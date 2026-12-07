@@ -215,16 +215,17 @@ passthrough:
     targetCPUUtilizationPercentage: 80
     targetMemoryUtilizationPercentage: 80
     behavior: {}
-  image: nginx:1.30.8-alpine
+  # nginx:alpine plus apk upgrade (images/nginx/); upstream tags lag Alpine security fixes.
+  image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-nginx:1.30.8-alpine-2026-12-07
   # Must match app.service.port — the swapped Service's targetPort is fixed.
   # auto/forceProxy/forcePassthrough. Live-reloaded, no pod restart needed.
   mode: auto
   # Polls app's own /health/passthrough; flips the proxy Service selector on failure.
   watcher:
     enabled: true
-    # watch.sh needs only sh + curl, which nginx:alpine ships; reusing passthrough's image leaves one fewer
+    # watch.sh needs only sh + curl, which the nginx image ships; reusing passthrough's image leaves one fewer
     # image to patch. curlimages/curl links Kerberos and is rebuilt only on curl releases (32 HIGH krb5 CVEs in 8.23.0).
-    image: nginx:1.30.8-alpine
+    image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-nginx:1.30.8-alpine-2026-12-07
     pollIntervalSeconds: 5
     failureThreshold: 3
     successThreshold: 3

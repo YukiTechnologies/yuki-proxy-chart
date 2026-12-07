@@ -1,0 +1,47 @@
+name: nginx image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - images/nginx/**
+      - .github/workflows/nginx-image.yml
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.ECR_GITHUB_IAM_ROLE }}
+          role-session-name: GitHub_to_AWS_via_FederatedOIDC
+          aws-region: us-east-1
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Image tag from the Dockerfile
+        id: tag
+        run: |
+          base=$(sed -n 's/^FROM nginx:\(.*\)$/\1/p' images/nginx/Dockerfile)
+          refresh=$(sed -n 's/^ARG APK_REFRESH=\(.*\)$/\1/p' images/nginx/Dockerfile)
+          echo "image=${{ steps.ecr.outputs.registry }}/yuki-nginx:${base}-${refresh}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # Tags are immutable: a rerun with an unchanged Dockerfile is a no-op.
+      - name: Build and push
+        run: |
+          if docker manifest inspect "${{ steps.tag.outputs.image }}" >/dev/null 2>&1; then
+            echo "${{ steps.tag.outputs.image }} already exists"; exit 0
+          fi
+          docker buildx build --platform linux/amd64,linux/arm64 --push -t "${{ steps.tag.outputs.image }}" images/nginx
