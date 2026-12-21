@@ -13,7 +13,9 @@ metadata:
   {{- $annotations := deepCopy (.Values.app.annotations | default dict) }}
   {{- if .Values.proxyClientSecret.fromSecretsManager }}
   {{- /* Env is read at start, so a new client secret needs a restart. */}}
-  {{- $annotations = merge $annotations (dict "secret.reloader.stakater.com/reload" "yuki-proxy-client" "reloader.stakater.com/rollout-strategy" "restart") }}
+  {{- $reloadSecrets := splitList "," (get $annotations "secret.reloader.stakater.com/reload" | default "" | nospace) | compact }}
+  {{- $_ := set $annotations "secret.reloader.stakater.com/reload" (append $reloadSecrets "yuki-proxy-client" | uniq | join ",") }}
+  {{- $annotations = merge $annotations (dict "reloader.stakater.com/rollout-strategy" "restart") }}
   {{- end }}
   {{- if $annotations }}
   annotations:
