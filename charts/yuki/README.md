@@ -15,7 +15,7 @@ To install the chart with the release name `yuki/proxy`:
 |:--------------------------------------|:----------------------------:|---------:|:------------------:|
 | `app.container.env.PROXY_HOST`        |     Your Snowflake host      |      yes |        none        |
 | `app.container.env.REDIS_HOST`        |          Redis host          |      yes |        none        |
-| `proxyApiKey.value`                   | API key from the Yuki app (creates Secret `yuki-proxy-api-key`) | yes | none |
+| `proxyApiKey.value`                   | API key from the Yuki app (creates Secret `yuki-proxy-api-key`) | no | none |
 | `app.name`                            |     The name for the app     |       no |     yuki-proxy     |
 | `hpa.enabled`                         |      Service HPA config      |       no |        true        |
 | `ingress.enabled`                     |        Ingress config        |       no |        true        |
@@ -28,7 +28,14 @@ To install the chart with the release name `yuki/proxy`:
 
 ```bash
 helm repo add yuki https://yukitechnologies.github.io/yuki-proxy-chart
-helm install yuki-proxy yuki/proxy -f values.yaml --set proxyApiKey.value=<API key>
+helm install yuki-proxy yuki/proxy -f values.yaml
+```
+
+Put the API key from the Yuki app in your `values.yaml`, so every later upgrade keeps it:
+
+```yaml
+proxyApiKey:
+  value: <API key>
 ```
 
 To keep the API key out of Helm, leave `proxyApiKey.value` empty and create the Secret yourself
@@ -38,8 +45,16 @@ To keep the API key out of Helm, leave `proxyApiKey.value` empty and create the 
 kubectl create secret generic yuki-proxy-api-key --from-literal=api-key=<API key>
 ```
 
-To rotate, generate a new key in the Yuki app and run `helm upgrade` with it; the proxy restarts on
-the new key. Then revoke the previous key in the Yuki app.
+Pick one of the two. Helm can't take over a Secret you created yourself: to move to `proxyApiKey.value`,
+delete that Secret first.
+
+To rotate, generate a new key in the Yuki app (the previous key keeps working), then:
+
+- Key in `proxyApiKey.value`: put the new key in your values and `helm upgrade`.
+- Your own Secret: update it, then `kubectl rollout restart deployment/<app.name>`.
+
+Wait for `kubectl rollout status deployment/<app.name>` to succeed, then revoke the previous key in the
+Yuki app.
 
 ## Access to AWS secrets using SA
 
