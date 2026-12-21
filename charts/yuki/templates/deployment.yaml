@@ -89,6 +89,13 @@ spec:
                 secretKeyRef:
                   name: redis-encryption-key
                   key: password
+            # Optional: without it the proxy sends compute-api no token.
+            - name: PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: yuki-proxy-client
+                  key: client-secret
+                  optional: true
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
