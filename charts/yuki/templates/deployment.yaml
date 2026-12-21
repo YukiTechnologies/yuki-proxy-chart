@@ -10,9 +10,14 @@ metadata:
     app.kubernetes.io/version: {{ .Release.Name }}-{{ .Release.Revision }}
     app: {{ .Values.app.name }}
     group: {{ .Values.app.group }}
-  {{- if .Values.app.annotations }}
+  {{- $annotations := deepCopy (.Values.app.annotations | default dict) }}
+  {{- if .Values.proxyClientSecret.fromSecretsManager }}
+  {{- /* Env is read at start, so a new client secret needs a restart. */}}
+  {{- $annotations = merge $annotations (dict "secret.reloader.stakater.com/reload" "yuki-proxy-client" "reloader.stakater.com/rollout-strategy" "restart") }}
+  {{- end }}
+  {{- if $annotations }}
   annotations:
-    {{- tpl (toYaml .Values.app.annotations) . | nindent 4 }}
+    {{- tpl (toYaml $annotations) . | nindent 4 }}
   {{- end }}
 spec:
   minReadySeconds: 10
@@ -89,13 +94,14 @@ spec:
                 secretKeyRef:
                   name: redis-encryption-key
                   key: password
-            # Optional: without it the proxy sends compute-api no token.
+            # Self-hosted: optional, and without it the proxy sends compute-api no token.
+            # Yuki-hosted: the pod waits for the ExternalSecret rather than start without it.
             - name: PROXY_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: yuki-proxy-client
                   key: client-secret
-                  optional: true
+                  optional: {{ not .Values.proxyClientSecret.fromSecretsManager }}
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
