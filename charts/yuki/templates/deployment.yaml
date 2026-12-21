@@ -40,9 +40,13 @@ spec:
       labels:
         app: {{ .Values.app.name }}
         group: {{ .Values.app.group }}
-      {{- if (dig "pod" "annotations" nil .Values.app) }}
+      {{- $podAnnotations := deepCopy (dig "pod" "annotations" dict .Values.app) }}
+      {{- with .Values.proxyApiKey.value }}
+      {{- $_ := set $podAnnotations "checksum/proxy-api-key" (sha256sum .) }}
+      {{- end }}
+      {{- if $podAnnotations }}
       annotations:
-        {{ tpl (toYaml .Values.app.pod.annotations) $ | nindent 8 }}
+        {{ tpl (toYaml $podAnnotations) $ | nindent 8 }}
       {{- end }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.serviceAccountName | default "default" }}
@@ -100,7 +104,7 @@ spec:
                 secretKeyRef:
                   name: yuki-proxy-api-key
                   key: api-key
-                  optional: {{ not .Values.proxyApiKey.fromSecretsManager }}
+                  optional: {{ not (or .Values.proxyApiKey.value .Values.proxyApiKey.fromSecretsManager) }}
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"

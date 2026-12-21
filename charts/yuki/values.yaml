@@ -52,6 +52,7 @@ app:
       enabled: false
 
 proxyApiKey:
+  value: ""
   fromSecretsManager: false
 
 # Optional query engines. An engine is used when this chart deploys it, or when it is
