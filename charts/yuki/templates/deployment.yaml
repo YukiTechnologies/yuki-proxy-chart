@@ -11,9 +11,9 @@ metadata:
     app: {{ .Values.app.name }}
     group: {{ .Values.app.group }}
   {{- $annotations := deepCopy (.Values.app.annotations | default dict) }}
-  {{- if .Values.proxyClientSecret.fromSecretsManager }}
+  {{- if .Values.proxyApiKey.fromSecretsManager }}
   {{- $reloadSecrets := splitList "," (tpl (get $annotations "secret.reloader.stakater.com/reload" | default "") $ | nospace) | compact }}
-  {{- $_ := set $annotations "secret.reloader.stakater.com/reload" (append $reloadSecrets "yuki-proxy-client" | uniq | join ",") }}
+  {{- $_ := set $annotations "secret.reloader.stakater.com/reload" (append $reloadSecrets "yuki-proxy-api-key" | uniq | join ",") }}
   {{- $annotations = merge $annotations (dict "reloader.stakater.com/rollout-strategy" "restart") }}
   {{- end }}
   {{- if $annotations }}
@@ -95,12 +95,12 @@ spec:
                 secretKeyRef:
                   name: redis-encryption-key
                   key: password
-            - name: PROXY_CLIENT_SECRET
+            - name: PROXY_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: yuki-proxy-client
-                  key: client-secret
-                  optional: {{ not .Values.proxyClientSecret.fromSecretsManager }}
+                  name: yuki-proxy-api-key
+                  key: api-key
+                  optional: {{ not .Values.proxyApiKey.fromSecretsManager }}
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
