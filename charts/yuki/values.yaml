@@ -51,9 +51,6 @@ app:
     prometheus:
       enabled: false
 
-# The client secret the proxy exchanges for its compute-api token, read from the Secret
-# yuki-proxy-client (key client-secret). Yuki-hosted: synced from Secrets Manager.
-# Self-hosted: create that Secret from the client secret Yuki gives you.
 proxyClientSecret:
   fromSecretsManager: false
 
