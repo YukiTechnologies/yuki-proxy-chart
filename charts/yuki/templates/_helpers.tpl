@@ -231,3 +231,8 @@ INGESTION_KEY
 {{- $accountPrefix := .Values.app.container.env.ACCOUNT_GUID | replace "-" "" | trunc 8 -}}
 {{- printf "%s-%s-mcp" (.Values.namespace | trunc 19 | trimSuffix "-") $accountPrefix -}}
 {{- end -}}
+
+{{/* The tag of an image reference, also when it is pinned as repo:tag@sha256:<digest>. */}}
+{{- define "proxy.imageTag" -}}
+{{- splitList "@" . | first | splitList ":" | last -}}
+{{- end -}}

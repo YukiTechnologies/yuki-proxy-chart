@@ -31,7 +31,7 @@ app:
     capabilities:
       drop: ["ALL"]
   container:
-    # The Go proxy (go-yuki-proxies); this chart no longer supports ClientProxy.
+    # The Go proxy (go-yuki-proxies); this chart no longer supports ClientProxy. Its release pins this as repo:tag@sha256:<digest>.
     image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-snowflake-proxy:1.19.1
     port: 5162
     env:
