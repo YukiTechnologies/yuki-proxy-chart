@@ -46,7 +46,8 @@ kubectl create secret generic yuki-proxy-api-key --from-literal=api-key=<API key
 ```
 
 Pick one of the two. Helm can't take over a Secret you created yourself: to move to `proxyApiKey.value`,
-delete that Secret first.
+delete that Secret first. If an External Secrets operator manages `yuki-proxy-api-key`, don't also set
+`proxyApiKey.value`: the two would overwrite each other.
 
 To rotate, generate a new key in the Yuki app (the previous key keeps working), then:
 
