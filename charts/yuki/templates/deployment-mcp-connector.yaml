@@ -69,6 +69,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: yuki-mcp-connector
           image: {{ required "mcpConnector.container.image is required when mcpConnector.enabled" .Values.mcpConnector.container.image }}

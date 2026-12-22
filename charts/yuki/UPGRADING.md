@@ -1,5 +1,18 @@
 # Upgrading
 
+## The proxy pod runs as non-root with a read-only root filesystem
+
+The proxy pod gets `app.podSecurityContext` (`runAsNonRoot`, user and group 65532,
+`seccompProfile: RuntimeDefault`) and its proxy container gets `app.securityContext`
+(`allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, all capabilities dropped).
+`/tmp` is an `emptyDir`. The passthrough, watcher, MCP and MCP connector pods also get
+`seccompProfile: RuntimeDefault`.
+
+**Impact:** the Go proxy image is already `distroless:nonroot` (65532). The ClientProxy image has
+no `USER` and runs as root today; it now runs as 65532. The sql-translator sidecar runs as 65532
+too, instead of its image's `app` user. To keep the old behavior, set `app.podSecurityContext: null`
+and `app.securityContext: null`.
+
 ## Duckling shares one DuckDB between roles
 
 Duckling runs the init SQL once, at startup, and attaches each database for each role itself

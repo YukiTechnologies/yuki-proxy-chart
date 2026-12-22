@@ -16,6 +16,20 @@ app:
   drainMinHoldSeconds: 60
   # Shell-less images (Go proxies): native preStop sleep of drainMinHoldSeconds, no drain call (no 503 fallback, relies on LB controller; drainTimeout/Fallback unused); needs Kubernetes 1.30+.
   preStopSleep: false
+  # A numeric user lets the kubelet enforce runAsNonRoot on images whose USER is unset or a name. Set to null to turn off.
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  # The proxy container's; /tmp is an emptyDir, so the root filesystem can stay read-only. Set to null to turn off.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
   container:
     image: 406122784773.dkr.ecr.us-east-1.amazonaws.com/yuki-proxy:0.0.495
     port: 5162

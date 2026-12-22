@@ -57,9 +57,17 @@ spec:
       topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- with .Values.app.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: {{ .Values.app.name }}
           image: {{ tpl .Values.app.container.image . }}
+          {{- with .Values.app.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
@@ -184,8 +192,10 @@ spec:
             - name: GOOGLE_APPLICATION_CREDENTIALS
               value: /etc/gcp/credential-configuration.json
             {{- end }}
-          {{- if .Values.gcpWorkloadIdentity.enabled }}
           volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          {{- if .Values.gcpWorkloadIdentity.enabled }}
             - name: gcp-wif-token
               mountPath: {{ .Values.gcpWorkloadIdentity.tokenPath | dir }}
               readOnly: true
@@ -318,8 +328,10 @@ spec:
               {{- end }}
 {{- end }}
 {{- end }}
-      {{- if .Values.gcpWorkloadIdentity.enabled }}
       volumes:
+        - name: tmp
+          emptyDir: {}
+      {{- if .Values.gcpWorkloadIdentity.enabled }}
         - name: gcp-wif-token
           projected:
             sources:
