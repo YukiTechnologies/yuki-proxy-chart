@@ -1,10 +1,10 @@
 # Yuki Proxy Helm Chart
 
-Helm chart for deploying [Yuki Application Proxy].
+Helm chart for deploying [Yuki Application Proxy]. It runs the Go proxy (go-yuki-proxies) only; ClientProxy is not supported.
 
 ## Prerequisites
 
--  Kubernetes 1.29+
+-  Kubernetes 1.30+
 -  Helm 3.0+
 
 ## Installation
