@@ -13,6 +13,29 @@ entries:
   proxy:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-12-24T06:07:54.85155472Z"
+    dependencies:
+    - condition: externalSecrets.operator.enabled
+      name: external-secrets
+      repository: https://charts.external-secrets.io
+      version: 0.19.1
+    - condition: groundcover.enabled
+      name: groundcover
+      repository: https://helm.groundcover.com
+      version: 1.11.997
+    - alias: starrocks
+      condition: fabric.engines.starrocks.deploy
+      name: kube-starrocks
+      repository: https://starrocks.github.io/starrocks-kubernetes-operator
+      version: 1.11.7
+    description: A Helm chart for Yuki Proxy Deployment
+    digest: 4e72917d7ea9f3d44ad19ed5eb0663e2fc572d4717c6498d20a89d6605eefd5e
+    name: proxy
+    urls:
+    - https://github.com/YukiTechnologies/yuki-proxy-chart/releases/download/proxy-0.0.264/proxy-0.0.264.tgz
+    version: 0.0.264
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-12-21T12:20:53.490601676Z"
     dependencies:
     - condition: externalSecrets.operator.enabled
@@ -6859,4 +6882,4 @@ entries:
     urls:
     - https://github.com/YukiTechnologies/yuki-proxy-chart/releases/download/yuki-duckdb-0.1.0/yuki-duckdb-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-22T10:33:00.948930249Z"
+generated: "2026-12-24T06:07:54.852200208Z"
