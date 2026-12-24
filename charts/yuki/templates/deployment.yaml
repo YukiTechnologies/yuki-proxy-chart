@@ -10,9 +10,15 @@ metadata:
     app.kubernetes.io/version: {{ .Release.Name }}-{{ .Release.Revision }}
     app: {{ .Values.app.name }}
     group: {{ .Values.app.group }}
-  {{- if .Values.app.annotations }}
+  {{- $annotations := deepCopy (.Values.app.annotations | default dict) }}
+  {{- if .Values.proxyApiKey.fromSecretsManager }}
+  {{- $reloadSecrets := splitList "," (tpl (get $annotations "secret.reloader.stakater.com/reload" | default "") $ | nospace) | compact }}
+  {{- $_ := set $annotations "secret.reloader.stakater.com/reload" (append $reloadSecrets "yuki-proxy-api-key" | uniq | join ",") }}
+  {{- $annotations = merge $annotations (dict "reloader.stakater.com/rollout-strategy" "restart") }}
+  {{- end }}
+  {{- if $annotations }}
   annotations:
-    {{- tpl (toYaml .Values.app.annotations) . | nindent 4 }}
+    {{- tpl (toYaml $annotations) . | nindent 4 }}
   {{- end }}
 spec:
   minReadySeconds: 10
@@ -34,9 +40,13 @@ spec:
       labels:
         app: {{ .Values.app.name }}
         group: {{ .Values.app.group }}
-      {{- if (dig "pod" "annotations" nil .Values.app) }}
+      {{- $podAnnotations := deepCopy (dig "pod" "annotations" dict .Values.app) }}
+      {{- with .Values.proxyApiKey.value }}
+      {{- $_ := set $podAnnotations "checksum/proxy-api-key" (sha256sum .) }}
+      {{- end }}
+      {{- if $podAnnotations }}
       annotations:
-        {{ tpl (toYaml .Values.app.pod.annotations) $ | nindent 8 }}
+        {{ tpl (toYaml $podAnnotations) $ | nindent 8 }}
       {{- end }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.serviceAccountName | default "default" }}
@@ -89,6 +99,12 @@ spec:
                 secretKeyRef:
                   name: redis-encryption-key
                   key: password
+            - name: PROXY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: yuki-proxy-api-key
+                  key: api-key
+                  optional: {{ not (or .Values.proxyApiKey.value .Values.proxyApiKey.fromSecretsManager) }}
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
