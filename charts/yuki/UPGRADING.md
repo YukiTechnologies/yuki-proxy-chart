@@ -1,5 +1,23 @@
 # Upgrading
 
+## The chart runs only the Go proxy, as non-root with a read-only root filesystem
+
+**This chart now assumes the Go proxy (go-yuki-proxies, GYP) only. ClientProxy (.NET) is not
+supported.** The default `app.container.image` is the Go Snowflake proxy, and `app.preStopSleep`
+defaults to `true`, since the Go image has no shell for the drain script.
+
+The proxy pod gets `app.podSecurityContext` (`runAsNonRoot`, user and group 65532,
+`seccompProfile: RuntimeDefault`) and its proxy container gets `app.securityContext`
+(`allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, all capabilities dropped).
+`/tmp` is an `emptyDir`. The passthrough, watcher, MCP and MCP connector pods also get
+`seccompProfile: RuntimeDefault`.
+
+**Impact:** needs Kubernetes 1.30+ for the native preStop sleep. The Go image is already
+`distroless:nonroot` (65532). The sql-translator sidecar runs as 65532 instead of its image's `app`
+user, because the kubelet can enforce `runAsNonRoot` only for a numeric user. A ClientProxy image
+does not run under these defaults. To turn them off, set `app.podSecurityContext: null` and
+`app.securityContext: null`; `{}` does not, since Helm merges it into the defaults.
+
 ## Duckling shares one DuckDB between roles
 
 Duckling runs the init SQL once, at startup, and attaches each database for each role itself

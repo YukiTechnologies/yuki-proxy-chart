@@ -29,6 +29,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 101
         runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: watcher
           image: {{ .Values.passthrough.watcher.image }}
