@@ -61,6 +61,12 @@ spec:
             items:
               - key: init.sql
                 path: init.sql
+        {{- if $duckdb.resultsUri }}
+        - name: spool
+          emptyDir:
+            # Duckling's 8 GiB cap plus headroom.
+            sizeLimit: 9Gi
+        {{- end }}
       containers:
         - name: {{ $duckdb.name }}
           image: {{ $duckdb.image }}
@@ -89,6 +95,10 @@ spec:
             - name: DUCKLING_PINS_IN_MEMORY
               value: "true"
             {{- end }}
+            {{- with $duckdb.resultsUri }}
+            - name: DUCKLING_RESULTS_URI
+              value: {{ . | quote }}
+            {{- end }}
           ports:
             # Duckling's fixed port; the Service maps $duckdb.port onto it.
             - containerPort: 9999
@@ -97,6 +107,10 @@ spec:
             - name: init-sql
               mountPath: /etc/duckling
               readOnly: true
+            {{- if $duckdb.resultsUri }}
+            - name: spool
+              mountPath: /spool
+            {{- end }}
           {{- with $duckdb.preStopSleepSeconds }}
           lifecycle:
             preStop:
