@@ -126,6 +126,22 @@ fabric:
       limits:
         memory: 512Mi
         cpu: "1"
+  # Compares shadow runs from Duckling's stored answers, one at a time, in a pod of its own. Also has
+  # the proxy queue them. Needs a Go proxy image with the verify-shadow-runs mode.
+  shadowVerifier:
+    enabled: false
+    # Empty uses engines.duckdb.resultsUri; set it when Duckling runs elsewhere.
+    storedAnswersUri: ""
+    # Needs s3:GetObject on the answers and s3:ListBucket on their bucket.
+    storedAnswersReaderRoleARN: ""
+    # false only logs the verdicts.
+    sendVerdicts: false
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 100m
+      limits:
+        memory: 1Gi
 
 serviceAccount:
   enabled: false

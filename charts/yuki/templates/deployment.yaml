@@ -108,6 +108,10 @@ spec:
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
+            {{- if .Values.fabric.shadowVerifier.enabled }}
+            - name: FABRIC_SHADOW_COMPARISON_QUEUE_ENABLED
+              value: "true"
+            {{- end }}
             {{- range $name, $engine := .Values.fabric.engines }}
             {{- $cfg := default dict $engine }}
             {{- if or $cfg.deploy $cfg.env $cfg.envFromSecrets }}
@@ -143,43 +147,7 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
-            {{- if eq .Values.observability.backend "otlp" }}
-            - name: OTEL_EXPORTER_OTLP_ENDPOINT
-              value: "http://{{ include "proxy.otelCollectorName" . }}:{{ .Values.observability.otlp.httpPort }}"
-            - name: OTEL_EXPORTER_OTLP_PROTOCOL
-              value: "http/protobuf"
-            - name: OTEL_SERVICE_NAME
-              value: {{ .Values.app.name | quote }}
-            - name: OTEL_RESOURCE_ATTRIBUTES
-              value: "service.version=$(PROXY_VERSION),deployment.environment={{ .Values.app.container.env.ASPNETCORE_ENVIRONMENT | lower }}"
-            {{- end }}
-            {{- range $key, $value := .Values.app.container.env }}
-            {{- /* Skip null placeholders (e.g. PROXY_HOST:) — Helm 3 would
-                   render them as empty env vars, Helm 4 drops them. */}}
-            {{- if not (kindIs "invalid" $value) }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
-            {{- end }}
-            {{- end }}
-            {{- range $key, $value := .Values.app.container.envFromSecrets }}
-            - name: {{ $key }}
-              valueFrom:
-                secretKeyRef:
-                  name: {{ $value.name }}
-                  key: {{ $value.key }}
-            {{- end }}
-            {{- if and .Values.secret .Values.secret.aws.enabled }}
-            - name: AWS_ACCESS_KEY_ID
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secret.aws.name }}
-                  key: AWS_ACCESS_KEY_ID
-            - name: AWS_SECRET_ACCESS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.secret.aws.name }}
-                  key: AWS_SECRET_ACCESS_KEY
-            {{- end }}
+            {{- include "proxy.sharedEnv" (dict "root" $ "serviceName" .Values.app.name) }}
             {{- if and .Values.externalSecrets.enabled .Values.externalSecrets.users }}
             {{- range $user := .Values.externalSecrets.users }}
             - name: SNOWFLAKE_USER_PRIVATE_KEY_{{ upper $user.username }}

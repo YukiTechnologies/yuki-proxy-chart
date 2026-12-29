@@ -42,6 +42,9 @@
 {{- $inUse = append $inUse $name -}}
 {{- end -}}
 {{- end -}}
+{{- if and (not $fabric.enabled) $fabric.shadowVerifier.enabled -}}
+{{- fail "fabric.enabled is false but fabric.shadowVerifier.enabled is true" -}}
+{{- end -}}
 {{- if and (not $fabric.enabled) (($fabric.sqlTranslator | default dict).enabled) -}}
 {{- fail "fabric.enabled is false but fabric.sqlTranslator.enabled is true" -}}
 {{- end -}}
@@ -230,4 +233,45 @@ INGESTION_KEY
 {{- define "mcpConnector.loadBalancerName" -}}
 {{- $accountPrefix := .Values.app.container.env.ACCOUNT_GUID | replace "-" "" | trunc 8 -}}
 {{- printf "%s-%s-mcp" (.Values.namespace | trunc 19 | trimSuffix "-") $accountPrefix -}}
+{{- end -}}
+
+{{/* What the proxy and its shadow verifier both need. Call with root and serviceName. */}}
+{{- define "proxy.sharedEnv" -}}
+            {{- if eq .root.Values.observability.backend "otlp" }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://{{ include "proxy.otelCollectorName" .root }}:{{ .root.Values.observability.otlp.httpPort }}"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_SERVICE_NAME
+              value: {{ .serviceName | quote }}
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "service.version=$(PROXY_VERSION),deployment.environment={{ .root.Values.app.container.env.ASPNETCORE_ENVIRONMENT | lower }}"
+            {{- end }}
+            {{- range $key, $value := .root.Values.app.container.env }}
+            {{- /* Skip null placeholders (e.g. PROXY_HOST:) — Helm 3 would
+                   render them as empty env vars, Helm 4 drops them. */}}
+            {{- if not (kindIs "invalid" $value) }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- range $key, $value := .root.Values.app.container.envFromSecrets }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $value.name }}
+                  key: {{ $value.key }}
+            {{- end }}
+            {{- if and .root.Values.secret .root.Values.secret.aws.enabled }}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .root.Values.secret.aws.name }}
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .root.Values.secret.aws.name }}
+                  key: AWS_SECRET_ACCESS_KEY
+            {{- end }}
 {{- end -}}
