@@ -126,8 +126,8 @@ fabric:
       limits:
         memory: 512Mi
         cpu: "1"
-  # Compares shadow runs from Duckling's stored answers, one at a time, in a pod of its own. Also has
-  # the proxy queue them. Needs a Go proxy image with the verify-shadow-runs mode.
+  # Compares shadow runs from Duckling's stored answers, one at a time per pod, in pods of their own.
+  # Also has the proxy queue them. Needs a Go proxy image with the verify-shadow-runs mode.
   shadowVerifier:
     enabled: false
     # Empty uses engines.duckdb.resultsUri; set it when Duckling runs elsewhere.
@@ -136,6 +136,15 @@ fabric:
     storedAnswersReaderRoleARN: ""
     # false only logs the verdicts.
     sendVerdicts: false
+    # A stopping pod finishes its run first, and a run gets 10 minutes at most.
+    terminationGracePeriodSeconds: 660
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 5
+      # Of the CPU request: a pod busy comparing passes it, one with an empty queue doesn't.
+      targetCPUUtilizationPercentage: 70
+      behavior: {}
     resources:
       requests:
         memory: 256Mi

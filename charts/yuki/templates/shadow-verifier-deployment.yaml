@@ -17,10 +17,9 @@ metadata:
     reloader.stakater.com/rollout-strategy: restart
   {{- end }}
 spec:
-  # One pod, never two at once: it compares one run at a time.
+  {{- if not $verifier.hpa.enabled }}
   replicas: 1
-  strategy:
-    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       app: {{ $name }}
@@ -34,6 +33,7 @@ spec:
         checksum/proxy-api-key: {{ sha256sum . }}
       {{- end }}
     spec:
+      terminationGracePeriodSeconds: {{ $verifier.terminationGracePeriodSeconds }}
       serviceAccountName: {{ .Values.serviceAccount.serviceAccountName | default "default" }}
       {{- with .Values.affinity }}
       affinity:
