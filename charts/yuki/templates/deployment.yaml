@@ -196,6 +196,9 @@ spec:
             - name: tmp
               mountPath: /tmp
           {{- if .Values.gcpWorkloadIdentity.enabled }}
+          {{- if eq (dir .Values.gcpWorkloadIdentity.tokenPath) "/tmp" }}
+          {{- fail "gcpWorkloadIdentity.tokenPath can't be directly in /tmp, which is the proxy's writable emptyDir: use a path such as /var/run/secrets/gcp/token." }}
+          {{- end }}
             - name: gcp-wif-token
               mountPath: {{ .Values.gcpWorkloadIdentity.tokenPath | dir }}
               readOnly: true
@@ -303,8 +306,18 @@ spec:
           lifecycle:
             preStop:
               {{- if $.Values.app.preStopSleep }}
-              sleep:
-                seconds: {{ add ($.Values.app.drainMinHoldSeconds | int) ($.Values.app.shutdownTimeoutSeconds | int) }}
+              # A failing translator is restarted alone, so it stops at once; a healthy one outlasts the proxy's preStop sleep.
+              exec:
+                command:
+                  - python
+                  - -c
+                  - |
+                    import time, urllib.request
+                    try:
+                        urllib.request.urlopen("http://127.0.0.1:{{ .port }}/health", timeout=2)
+                    except Exception:
+                        raise SystemExit(0)
+                    time.sleep({{ add ($.Values.app.drainMinHoldSeconds | int) ($.Values.app.shutdownTimeoutSeconds | int) }})
               {{- else }}
               exec:
                 command:
