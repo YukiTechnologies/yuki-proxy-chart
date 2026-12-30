@@ -79,7 +79,7 @@ spec:
             - name: PROXY_DEPLOYMENT_TYPE
               value: "{{ .Values.proxyDeploymentType }}"
             - name: PROXY_VERSION
-              value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
+              value: "{{ include "proxy.imageTag" (tpl .Values.app.container.image .) }}"
             - name: HELM_CHART_VERSION
               valueFrom:
                 configMapKeyRef:
@@ -87,7 +87,7 @@ spec:
                   key: chartVersion
                   optional: true
             - name: IMAGE_VERSION
-              value: "{{ tpl .Values.app.container.image . | splitList ":" | last }}"
+              value: "{{ include "proxy.imageTag" (tpl .Values.app.container.image .) }}"
             - name: DRAIN_TIMEOUT_SECONDS
               value: "{{ .Values.app.drainTimeoutSeconds }}"
             - name: SHUTDOWN_TIMEOUT_SECONDS

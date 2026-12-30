@@ -1,5 +1,15 @@
 # Upgrading
 
+## The proxy image is pinned by digest
+
+**This assumes the chart runs only the Go proxy (go-yuki-proxies, GYP).** Each `snowflake/vX.Y.Z`
+release of the Go proxy writes `yuki-snowflake-proxy:X.Y.Z@sha256:<digest>` into
+`app.container.image`, so a repointed tag can't change what runs. `PROXY_VERSION` and
+`IMAGE_VERSION` take the tag from that reference, not the digest.
+
+**Impact:** none for values that set `app.container.image` by tag only. ClientProxy's release job,
+which rewrites only the tag, must not write to this chart any more: it would keep the old digest.
+
 ## The chart runs only the Go proxy, as non-root with a read-only root filesystem
 
 **This chart now assumes the Go proxy (go-yuki-proxies, GYP) only. ClientProxy (.NET) is not
