@@ -1,5 +1,4 @@
-{{- if and .Values.fabric.enabled .Values.fabric.shadowVerifier.enabled .Values.fabric.shadowVerifier.hpa.enabled }}
-{{- $hpa := .Values.fabric.shadowVerifier.hpa }}
+{{- if (include "proxy.shadowVerifier" . | fromYaml).enabled }}
 {{- $name := printf "%s-shadow-verifier" .Values.app.name }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -12,26 +11,20 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: {{ $name }}
-  minReplicas: {{ $hpa.minReplicas }}
-  maxReplicas: {{ $hpa.maxReplicas }}
+  minReplicas: 1
+  maxReplicas: 5
   behavior:
-    {{- with $hpa.behavior }}
-    {{- toYaml . | nindent 4 }}
-    {{- else }}
     scaleDown:
       stabilizationWindowSeconds: 600
       policies:
         - type: Pods
           value: 1
           periodSeconds: 60
-    {{- end }}
   metrics:
-    {{- with $hpa.targetCPUUtilizationPercentage }}
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: {{ . }}
-    {{- end }}
+          averageUtilization: 70
 {{- end }}

@@ -108,7 +108,7 @@ spec:
             {{- if .Values.fabric.enabled }}
             - name: FABRIC_ENABLED
               value: "true"
-            {{- if .Values.fabric.shadowVerifier.enabled }}
+            {{- if (include "proxy.shadowVerifier" . | fromYaml).enabled }}
             - name: FABRIC_SHADOW_COMPARISON_QUEUE_ENABLED
               value: "true"
             {{- end }}

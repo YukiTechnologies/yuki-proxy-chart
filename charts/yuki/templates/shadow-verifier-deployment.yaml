@@ -1,7 +1,6 @@
-{{- if and .Values.fabric.enabled .Values.fabric.shadowVerifier.enabled }}
-{{- $verifier := .Values.fabric.shadowVerifier }}
+{{- $verifier := include "proxy.shadowVerifier" . | fromYaml }}
+{{- if $verifier.enabled }}
 {{- $name := printf "%s-shadow-verifier" .Values.app.name }}
-{{- $storedAnswersBucketUri := $verifier.storedAnswersBucketUri | default .Values.fabric.engines.duckdb.resultsUri }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,9 +16,6 @@ metadata:
     reloader.stakater.com/rollout-strategy: restart
   {{- end }}
 spec:
-  {{- if not $verifier.hpa.enabled }}
-  replicas: 1
-  {{- end }}
   selector:
     matchLabels:
       app: {{ $name }}
@@ -33,7 +29,7 @@ spec:
         checksum/proxy-api-key: {{ sha256sum . }}
       {{- end }}
     spec:
-      terminationGracePeriodSeconds: {{ $verifier.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: 1260
       serviceAccountName: {{ .Values.serviceAccount.serviceAccountName | default "default" }}
       {{- with .Values.affinity }}
       affinity:
@@ -51,10 +47,12 @@ spec:
         - name: shadow-verifier
           image: {{ tpl .Values.app.container.image . }}
           imagePullPolicy: IfNotPresent
-          {{- with $verifier.resources }}
           resources:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
+            requests:
+              memory: 256Mi
+              cpu: 100m
+            limits:
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -74,9 +72,9 @@ spec:
                   key: api-key
                   optional: {{ not (or .Values.proxyApiKey.value .Values.proxyApiKey.fromSecretsManager) }}
             - name: FABRIC_STORED_ANSWERS_BUCKET_URI
-              value: {{ required "fabric.shadowVerifier.storedAnswersBucketUri or fabric.engines.duckdb.resultsUri is required" $storedAnswersBucketUri | quote }}
+              value: {{ $verifier.bucketUri | quote }}
             - name: FABRIC_STORED_ANSWERS_BUCKET_READER_ROLE_ARN
-              value: {{ required "fabric.shadowVerifier.storedAnswersBucketReaderRoleARN is required" $verifier.storedAnswersBucketReaderRoleARN | quote }}
+              value: {{ $verifier.readerRoleARN | quote }}
             - name: FABRIC_SHADOW_VERDICTS_SENT
               value: {{ $verifier.sendVerdicts | quote }}
             {{- include "proxy.sharedEnv" (dict "root" $ "serviceName" $name) }}

@@ -42,9 +42,6 @@
 {{- $inUse = append $inUse $name -}}
 {{- end -}}
 {{- end -}}
-{{- if and (not $fabric.enabled) $fabric.shadowVerifier.enabled -}}
-{{- fail "fabric.enabled is false but fabric.shadowVerifier.enabled is true" -}}
-{{- end -}}
 {{- if and (not $fabric.enabled) (($fabric.sqlTranslator | default dict).enabled) -}}
 {{- fail "fabric.enabled is false but fabric.sqlTranslator.enabled is true" -}}
 {{- end -}}
@@ -235,7 +232,21 @@ INGESTION_KEY
 {{- printf "%s-%s-mcp" (.Values.namespace | trunc 19 | trimSuffix "-") $accountPrefix -}}
 {{- end -}}
 
-{{/* What the proxy and its shadow verifier both need. Call with root and serviceName. */}}
+{{/* On wherever Duckling's answers are stored and a role can read them, unless enabled is false. */}}
+{{- define "proxy.shadowVerifier" -}}
+{{- $verifier := .Values.fabric.shadowVerifier | default dict -}}
+{{- $bucketUri := $verifier.storedAnswersBucketUri | default .Values.fabric.engines.duckdb.resultsUri -}}
+{{- $readerRoleARN := $verifier.storedAnswersBucketReaderRoleARN | default .Values.app.container.env.FABRIC_DIFFERING_SHADOW_RUNS_ROLE_ARN -}}
+{{- $isTurnedOff := eq (toString $verifier.enabled) "false" -}}
+{{- $canReadAnswers := and $bucketUri $readerRoleARN -}}
+{{- dict
+      "enabled" (not (or $isTurnedOff (not .Values.fabric.enabled) (not $canReadAnswers)))
+      "bucketUri" $bucketUri
+      "readerRoleARN" $readerRoleARN
+      "sendVerdicts" ($verifier.sendVerdicts | default false)
+    | toYaml -}}
+{{- end -}}
+
 {{- define "proxy.sharedEnv" -}}
             {{- if eq .root.Values.observability.backend "otlp" }}
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
