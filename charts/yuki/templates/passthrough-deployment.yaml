@@ -28,6 +28,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 101
         runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: passthrough
           image: {{ .Values.passthrough.image }}

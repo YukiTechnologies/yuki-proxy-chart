@@ -53,6 +53,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: yuki-mcp
           image: {{ tpl .Values.mcp.container.image . }}
